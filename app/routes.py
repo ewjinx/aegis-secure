@@ -15,40 +15,45 @@ def index():
 
 @main.route('/upload', methods=['POST'])
 def upload():
-    if 'file' not in request.files:
-        return jsonify({'error': 'No file part'}), 400
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({'error': 'No selected file'}), 400
+    try:
+        if 'file' not in request.files:
+            return jsonify({'error': 'No file part'}), 400
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({'error': 'No selected file'}), 400
 
-    # 1. Scan for malware
-    is_safe, message = scan_file(file)
-    if not is_safe:
-        return jsonify({'error': f'Malware detected: {message}'}), 400
+        # 1. Scan for malware
+        is_safe, message = scan_file(file)
+        if not is_safe:
+            return jsonify({'error': f'Malware detected: {message}'}), 400
 
-    # 2. Encrypt file
-    key = os.urandom(32) # AES-256 key
-    encrypted_data = encrypt_file(file.read(), key)
-    
-    # 3. Save to storage
-    file_id = str(uuid.uuid4())
-    save_file(file_id, encrypted_data)
+        # 2. Encrypt file
+        key = os.urandom(32) # AES-256 key
+        encrypted_data = encrypt_file(file.read(), key)
+        
+        # 3. Save to storage
+        file_id = str(uuid.uuid4())
+        save_file(file_id, encrypted_data)
 
-    # 4. Save metadata
-    metadata = FileMetadata(
-        id=file_id,
-        filename=file.filename,
-        upload_time=datetime.utcnow(),
-        expiry_time=datetime.utcnow() + timedelta(seconds=current_app.config['DEFAULT_EXPIRY']),
-        download_limit=1 # Default to 1 download for now
-    )
-    db.session.add(metadata)
-    db.session.commit()
+        # 4. Save metadata
+        metadata = FileMetadata(
+            id=file_id,
+            filename=file.filename,
+            upload_time=datetime.utcnow(),
+            expiry_time=datetime.utcnow() + timedelta(seconds=current_app.config['DEFAULT_EXPIRY']),
+            download_limit=1 # Default to 1 download for now
+        )
+        db.session.add(metadata)
+        db.session.commit()
 
-    # 5. Return link with key
-    # Key is encoded in hex for URL safety
-    download_link = f"{request.host_url}download/{file_id}?key={key.hex()}"
-    return jsonify({'link': download_link, 'expiry': metadata.expiry_time.isoformat()})
+        # 5. Return link with key
+        # Key is encoded in hex for URL safety
+        download_link = f"{request.host_url}download/{file_id}?key={key.hex()}"
+        return jsonify({'link': download_link, 'expiry': metadata.expiry_time.isoformat()})
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'trace': traceback.format_exc()}), 500
 
 @main.route('/download/<file_id>')
 def download(file_id):
