@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="upload-area" id="drop-zone">
+    <div class="icon">📁</div>
+    <h2>Upload your file</h2>
+    <p>Drag & drop or click to browse</p>
+    <input type="file" id="file-input" hidden>
+    <button id="browse-btn" class="btn">Select File</button>
+</div>
+
+<div id="progress-container" class="hidden">
+    <p id="status-text">Uploading...</p>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+    </div>
+</div>
+
+<div id="result-container" class="hidden">
+    <h3>File Uploaded Successfully!</h3>
+    <p>Share this link (it contains the decryption key):</p>
+    <div class="link-box">
+        <input type="text" id="share-link" readonly>
+        <button id="copy-btn" class="btn-small">Copy</button>
+    </div>
+    <p class="expiry-info">Expires at: <span id="expiry-time"></span></p>
+</div>
+{% endblock %}

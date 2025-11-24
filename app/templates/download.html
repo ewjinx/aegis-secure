@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="download-card">
+    <h2>Download File</h2>
+    <p>You have received a secure file.</p>
+    <a href="{{ request.url }}" class="btn download-btn">Download Securely</a>
+    <p class="warning">Note: This link may expire or reach its download limit soon.</p>
+</div>
+{% endblock %}
