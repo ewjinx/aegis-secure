@@ -55,7 +55,7 @@ def upload():
         traceback.print_exc()
         return jsonify({'error': str(e), 'trace': traceback.format_exc()}), 500
 
-@main.route('/download/<file_id>')
+@main.route('/download/<file_id>', methods=['GET', 'POST'])
 def download(file_id):
     key_hex = request.args.get('key')
     if not key_hex:
@@ -74,6 +74,11 @@ def download(file_id):
     if metadata.download_count >= metadata.download_limit:
         return "Download limit reached", 410
 
+    # GET request: Show the download page (don't increment count yet)
+    if request.method == 'GET':
+        return render_template('download.html', filename=metadata.filename)
+
+    # POST request: Actual download (increment count)
     # Update download count
     metadata.download_count += 1
     db.session.commit()

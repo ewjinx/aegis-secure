@@ -4,7 +4,9 @@
 <div class="download-card">
     <h2>Download File</h2>
     <p>You have received a secure file.</p>
-    <a href="{{ request.url }}" class="btn download-btn">Download Securely</a>
+    <form action="{{ request.url }}" method="post">
+        <button type="submit" class="btn download-btn">Download Securely</button>
+    </form>
     <p class="warning">Note: This link may expire or reach its download limit soon.</p>
 </div>
 {% endblock %}
