@@ -84,6 +84,4 @@ This project is configured for deployment on **Render**.
     -   `DATABASE_URL`: Your production database URL (e.g., Render PostgreSQL).
     -   `CLAMD_HOST` / `CLAMD_PORT`: Connection details for your ClamAV instance.
 
-## License
 
-[MIT](LICENSE)
